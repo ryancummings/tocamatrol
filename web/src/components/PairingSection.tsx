@@ -1,5 +1,6 @@
 import { Bluetooth, RotateCcw, ShieldCheck } from "lucide-react";
 import { STATUS_GUIDE } from "../data/boards";
+import { APP_STORE_URL } from "../data/links";
 
 export function PairingSection() {
   return (
@@ -36,7 +37,11 @@ export function PairingSection() {
             Pair in the app
           </div>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            Open Tocamatrol on your iPhone or iPad, tap the <strong className="text-ink">Dongle</strong> button
+            Get Tocamatrol free on the{" "}
+            <a href={APP_STORE_URL} className="font-bold text-ink underline underline-offset-2 hover:text-accent">
+              App Store
+            </a>{" "}
+            and open it on your iPhone or iPad. Tap the <strong className="text-ink">Dongle</strong> button
             at the top-left, find <code className="font-mono font-bold text-accent-label">Tocamatrol XXXX</code> under{" "}
             <em>New dongles nearby</em>, tap <strong className="text-ink">Pair</strong>, and accept the iOS{" "}
             <em>Bluetooth Pairing Request</em>.

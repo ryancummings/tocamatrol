@@ -4,6 +4,7 @@ import { BOARDS } from "./data/boards";
 import { FlasherSection } from "./components/FlasherSection";
 import { HardwareSection } from "./components/HardwareSection";
 import { PairingSection } from "./components/PairingSection";
+import { APP_STORE_URL } from "./data/links";
 
 interface DemoKey {
   id: string;
@@ -132,12 +133,19 @@ export function App() {
 
               <div className="mt-7 flex flex-wrap gap-3">
                 <a
-                  href="#flash"
+                  href={APP_STORE_URL}
                   data-impeccable-ignore="hard-offset-shadow"
                   className="comic-btn inline-flex items-center gap-2 rounded-xl bg-yellow px-5 py-3 text-sm font-bold text-pop-ink"
                 >
-                  Flash ESP32-S3 Dongle
+                  Download on the App Store
                   <ArrowRight className="h-4 w-4" />
+                </a>
+                <a
+                  href="#flash"
+                  data-impeccable-ignore="hard-offset-shadow"
+                  className="comic-btn-secondary inline-flex items-center gap-2 rounded-xl bg-surface px-5 py-3 text-sm font-bold text-ink"
+                >
+                  Flash ESP32-S3 Dongle
                 </a>
                 <a
                   href="#hardware"
@@ -322,6 +330,9 @@ export function App() {
           <div className="flex items-center gap-5">
             <a href="privacy/" className="transition hover:text-ink">
               Privacy Policy
+            </a>
+            <a href={APP_STORE_URL} className="transition hover:text-ink">
+              App Store
             </a>
             <a href="https://github.com/ryancummings/tocamatrol" className="transition hover:text-ink">
               GitHub

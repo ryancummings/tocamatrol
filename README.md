@@ -3,6 +3,9 @@
 Tocamatrol turns your iPhone or iPad into a customizable macro pad and wireless trackpad for
 any PC, Mac, or Linux machine—with **no drivers or software to install** on the computer.
 
+**[Download Tocamatrol on the App Store](https://apps.apple.com/us/app/tocamatrol/id6828252988)** (free) ·
+[Flash the dongle and set it up](https://ryancummings.github.io/tocamatrol/)
+
 [![How Tocamatrol works: a macro tap travels from the phone over Bluetooth to the dongle, which types it on the PC as a USB keyboard](web/public/media/tocamatrol-how-it-works-poster.jpg)](https://ryancummings.github.io/tocamatrol/media/tocamatrol-how-it-works.mp4)
 
 <sub>▶ Click the image to watch the 14-second demo. The source is in [`tools/promo_video/`](tools/promo_video).</sub>
