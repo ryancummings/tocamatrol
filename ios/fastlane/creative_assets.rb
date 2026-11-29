@@ -3,6 +3,7 @@
 # editable version's en-US localization, through the App Store Connect API
 # (Asset Library endpoints, API 4.5+). Spaceship has no wrapper for these yet, so
 # this talks to the REST API directly with the token Spaceship already holds.
+# Each asset is a PNG image or an MP4/MOV video; the file extension decides.
 #
 # Idempotent: each image's referenceName carries the file's MD5, so a placement
 # whose image already matches the local file is left alone. A changed file gets
@@ -21,6 +22,13 @@ module CreativeAssets
   GROUP = "DEFAULT_PROFILE" # the only profile group for header / search results
 
   module_function
+
+  VIDEO_EXT = %w[.mp4 .mov .m4v].freeze
+
+  # Asset Library resource type, library collection and placement relationship for a file.
+  def kind(path)
+    VIDEO_EXT.include?(File.extname(path).downcase) ? %w[appAssetLibraryVideos videos video] : %w[appAssetLibraryImages images image]
+  end
 
   def api(method, path, body = nil)
     uri = URI(path.start_with?("http") ? path : API + path)
@@ -51,13 +59,14 @@ module CreativeAssets
         next verify(loc["id"], job, reference)
       end
 
-      image = reusable_image(library_id, reference, ui) || upload_image(library_id, job[:file], bytes, reference, ui)
+      type, _, rel = kind(job[:file])
+      asset = reusable_asset(library_id, job[:file], reference, ui) || upload_asset(library_id, job[:file], bytes, reference, ui)
       current.each { |p| retire(p, ui) }
       api(:post, "v1/appAssetLibraryPlacements", { data: {
         type: "appAssetLibraryPlacements",
         attributes: { placementType: job[:placement_type], placementGroup: GROUP },
         relationships: {
-          image: { data: { type: "appAssetLibraryImages", id: image["id"] } },
+          rel => { data: { type: type, id: asset["id"] } },
           appStoreVersionLocalization: { data: { type: "appStoreVersionLocalizations", id: loc["id"] } }
         }
       } })
@@ -71,26 +80,28 @@ module CreativeAssets
   end
 
   def placement_image(placement)
-    api(:get, "v1/appAssetLibraryPlacements/#{placement['id']}?include=image")["included"]&.first
+    api(:get, "v1/appAssetLibraryPlacements/#{placement['id']}?include=image,video")["included"]&.first
   end
 
   # An earlier run may have uploaded this exact file and then failed before placing it.
-  # Reference names are unique per library, so reuse that image instead of uploading again.
-  def reusable_image(library_id, reference, ui)
-    images = api(:get, "v1/appAssetLibraries/#{library_id}/images?limit=200")["data"] || []
-    found = images.find { |i| i.dig("attributes", "referenceName") == reference }
+  # Reference names are unique per library, so reuse that asset instead of uploading again.
+  def reusable_asset(library_id, path, reference, ui)
+    type, collection, = kind(path)
+    assets = api(:get, "v1/appAssetLibraries/#{library_id}/#{collection}?limit=200")["data"] || []
+    found = assets.find { |i| i.dig("attributes", "referenceName") == reference }
     return nil unless found
     if %w[AWAITING_UPLOAD FAILED].include?(found.dig("attributes", "state"))
-      api(:delete, "v1/appAssetLibraryImages/#{found['id']}")
+      api(:delete, "v1/#{type}/#{found['id']}")
       return nil
     end
-    ui.message("#{reference}: reusing unplaced image #{found['id']}")
+    ui.message("#{reference}: reusing unplaced #{found['id']}")
     found
   end
 
-  def upload_image(library_id, path, bytes, reference, ui)
-    image = api(:post, "v1/appAssetLibraryImages", { data: {
-      type: "appAssetLibraryImages",
+  def upload_asset(library_id, path, bytes, reference, ui)
+    type, = kind(path)
+    image = api(:post, "v1/#{type}", { data: {
+      type: type,
       attributes: { category: "CREATIVE_ASSETS", fileName: File.basename(path),
                     fileSize: bytes.bytesize, referenceName: reference },
       relationships: { assetLibrary: { data: { type: "appAssetLibraries", id: library_id } } }
@@ -103,12 +114,12 @@ module CreativeAssets
       res = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |h| h.request(req) }
       raise "Upload part for #{File.basename(path)} failed: #{res.code}" unless res.code.start_with?("2")
     end
-    api(:patch, "v1/appAssetLibraryImages/#{image['id']}",
-        { data: { type: "appAssetLibraryImages", id: image["id"], attributes: { uploaded: true } } })
+    api(:patch, "v1/#{type}/#{image['id']}",
+        { data: { type: type, id: image["id"], attributes: { uploaded: true } } })
 
     state = nil
-    60.times do
-      attrs = api(:get, "v1/appAssetLibraryImages/#{image['id']}")["data"]["attributes"]
+    120.times do # videos take longer to process than images
+      attrs = api(:get, "v1/#{type}/#{image['id']}")["data"]["attributes"]
       state = attrs["state"]
       raise "#{File.basename(path)} failed processing: #{attrs['stateDetails']}" if state == "FAILED"
       break unless %w[AWAITING_UPLOAD UPLOAD_COMPLETE].include?(state)
@@ -127,7 +138,7 @@ module CreativeAssets
     deleted = false
     if image.dig("attributes", "state") == "PREPARE_FOR_SUBMISSION"
       begin
-        api(:delete, "v1/appAssetLibraryImages/#{image['id']}")
+        api(:delete, "v1/#{image['type']}/#{image['id']}")
         deleted = true
       rescue RuntimeError => e
         # An image that went out with a (since cancelled) review keeps PREPARE_FOR_SUBMISSION
@@ -137,8 +148,8 @@ module CreativeAssets
     end
     unless deleted
       begin
-        api(:patch, "v1/appAssetLibraryImages/#{image['id']}",
-            { data: { type: "appAssetLibraryImages", id: image["id"], attributes: { archived: true } } })
+        api(:patch, "v1/#{image['type']}/#{image['id']}",
+            { data: { type: image["type"], id: image["id"], attributes: { archived: true } } })
       rescue RuntimeError => e
         # Submitted but never approved (review cancelled): Apple allows neither delete nor
         # archive. It stays unplaced in the library, which is harmless.
@@ -154,7 +165,8 @@ module CreativeAssets
     mine = placements(localization_id).select { |p| p["attributes"]["placementType"] == job[:placement_type] }
     image = mine.size == 1 ? placement_image(mine.first) : nil
     ok = image && image.dig("attributes", "referenceName") == reference
-    size = image&.dig("attributes", "imageAsset")&.values_at("width", "height")&.join("x")
+    media = image && (image.dig("attributes", "imageAsset") || image.dig("attributes", "videoAsset"))
+    size = media&.values_at("width", "height")&.compact&.join("x")
     { file: File.basename(job[:file]), placement: job[:placement_type], count: mine.size,
       image_state: image&.dig("attributes", "state"), size: size, ok: !!ok }
   end

@@ -177,9 +177,18 @@ platform :ios do
 
   desc "Render the iOS 27 creative assets (product page header 21:9, search results 3:2) into " \
        "fastlane/creative and place them on the editable version's en-US page via the Asset " \
-       "Library API. Idempotent. render:false uploads the existing files as they are."
+       "Library API. Videos by default (tools/promo_video npm run render:store); media:image uses " \
+       "the stills from creative_assets.py. Idempotent. render:false uploads the existing files as they are."
   lane :creative_assets do |options|
-    sh("python3", File.join(FASTLANE_DIR, "creative_assets.py")) unless options[:render] == false
+    ext = options[:media].to_s == "image" ? "png" : "mp4"
+    unless options[:render] == false
+      if ext == "png"
+        sh("python3", File.join(FASTLANE_DIR, "creative_assets.py"))
+      else
+        promo = File.join(IOS_DIR, "..", "tools", "promo_video")
+        sh("cd #{promo.shellescape} && npm ci --silent && npm run -s render:store")
+      end
+    end
     asc = require_asc_release!
     version = asc.editable_version(required: true)
     creative = File.join(FASTLANE_DIR, "creative")
@@ -188,9 +197,9 @@ platform :ios do
       version_id: version.id,
       ui: UI,
       jobs: [
-        { file: File.join(creative, "header_21x9.png"), placement_type: "PRODUCT_PAGE_HEADER_ASSET",
+        { file: File.join(creative, "header_21x9.#{ext}"), placement_type: "PRODUCT_PAGE_HEADER_ASSET",
           label: "Tocamatrol header #{version.version_string}" },
-        { file: File.join(creative, "search_3x2.png"), placement_type: "APP_STORE_SEARCH_RESULTS_ASSET",
+        { file: File.join(creative, "search_3x2.#{ext}"), placement_type: "APP_STORE_SEARCH_RESULTS_ASSET",
           label: "Tocamatrol search results #{version.version_string}" }
       ]
     )
