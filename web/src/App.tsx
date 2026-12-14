@@ -4,7 +4,7 @@ import { BOARDS } from "./data/boards";
 import { FlasherSection } from "./components/FlasherSection";
 import { HardwareSection } from "./components/HardwareSection";
 import { PairingSection } from "./components/PairingSection";
-import { APP_STORE_URL } from "./data/links";
+import { APP_STORE_URL, PRIVACY_URL } from "./data/links";
 
 interface DemoKey {
   id: string;
@@ -104,7 +104,7 @@ export function App() {
             <a href="#pair" className="whitespace-nowrap transition hover:text-accent">
               Pairing
             </a>
-            <a href="privacy/" className="whitespace-nowrap transition hover:text-accent">
+            <a href={PRIVACY_URL} className="whitespace-nowrap transition hover:text-accent">
               Privacy
             </a>
             <a
@@ -328,7 +328,7 @@ export function App() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
           <span className="font-mono">Tocamatrol · MIT License</span>
           <div className="flex items-center gap-5">
-            <a href="privacy/" className="transition hover:text-ink">
+            <a href={PRIVACY_URL} className="transition hover:text-ink">
               Privacy Policy
             </a>
             <a href={APP_STORE_URL} className="transition hover:text-ink">
