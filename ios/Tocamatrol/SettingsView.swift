@@ -175,7 +175,7 @@ struct SettingsView: View {
             Link(destination: URL(string: "https://github.com/ryancummings/tocamatrol")!) {
                 externalRow("Source Code (MIT)", systemImage: "chevron.left.forwardslash.chevron.right")
             }
-            Link(destination: URL(string: "https://ryancummings.github.io/tocamatrol/privacy/")!) {
+            Link(destination: URL(string: "https://oneradstudio.com/tocamatrol/privacy/")!) {
                 externalRow("Privacy Policy", systemImage: "hand.raised")
             }
             LabeledContent("Version") {

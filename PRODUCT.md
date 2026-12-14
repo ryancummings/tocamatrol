@@ -8,7 +8,7 @@ Developers, creators, CAD/radiology/video operators, presenters, and desk power-
 
 ## Surfaces
 - **Operate (iOS / iPadOS app):** Live macro pad (custom grid sizes, multi-cell spans, custom tints/typefaces/captions, last-sent readout), full-screen 2D Magic Trackpad with inertial scroll & multi-finger clicks, Page & Grid Editor, Step-by-Step Macro Editor, Virtual Keyboard Macro Recorder, Dongle Pairing Manager, and Settings (with Paper / Midnight / Auto appearance & Face ID lock).
-- **Persuade & Utility (Web Flasher & Docs at `ryancummings.github.io/tocamatrol`):** Open-source overview, ESP32-S3 hardware compatibility guide, browser Web Serial `.bin` firmware flasher, BLE pairing walkthrough, and privacy policy.
+- **Persuade & Utility (Web Flasher & Docs at `ryancummings.github.io/tocamatrol`):** Open-source overview, ESP32-S3 hardware compatibility guide, browser Web Serial `.bin` firmware flasher, BLE pairing walkthrough, and a redirect to the privacy policy on oneradstudio.com.
 
 ## Brand Commitments
 - **Visual World:** **Ink & Pop Comic Utility** — Bright Newsprint (Light default) and Dark Electric Comic (Dark) with bold India-ink / electric keylines, crisp hard-offset press-slam shadows, subtle Ben-Day halftone textures, and vivid Silver-Age / CMYK Pop-Art key tints.
